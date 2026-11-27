@@ -1,7 +1,7 @@
 # The Happiest Coffee · Parede
 
 A one-page site for **The Happiest Coffee** — specialty coffee & brunch on Rua Vasco da Gama, Parede (Portugal).
-The first thing a visitor sees is the **10% welcome coupon** (code `COFFEE10`, valid until **31 December 2026**).
+The first thing a visitor sees is the **10% welcome coupon** — with a personal code, valid until **31 December 2026**.
 
 Pure static HTML / CSS / JS. No build step, no frameworks, no external CDN calls — fonts and images are served locally, so the page loads the same everywhere (GitHub Pages included).
 
@@ -21,7 +21,8 @@ assets/favicon.svg  the little sun mark
 ## The coupon
 
 - Opens automatically ~0.5 s after the page loads, every visit (`?nocoupon` suppresses it).
-- Big `10%`, code `COFFEE10`, valid until `31 December 2026`, one tap copies the code.
+- Every visitor gets their own code, shaped `HC-XXXX-XXXX`: minted once with `crypto.getRandomValues`, kept in `localStorage` (`hc-code`), so no two devices share a code and a screenshot never goes stale. Clearing site data issues a fresh one.
+- Big `10%`, valid until `31 December 2026`, one tap copies the code.
 - Claiming stamps the card, remembers the state in `localStorage` and leaves a floating “10%” button to reopen it.
 - Fully keyboard accessible: ESC closes, focus is trapped inside the dialog, close button is reachable.
 

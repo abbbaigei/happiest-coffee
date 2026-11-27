@@ -945,13 +945,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   margin-top: 5px;
 }
 .coupon__code {
-  font-size: clamp(21px, 5.4vw, 26px);
+  font-size: clamp(18px, 4.6vw, 25px);
   font-weight: 700;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.14em;
 }
 .coupon__copy {
   display: inline-flex;
@@ -1247,6 +1248,10 @@ html[lang='zh-CN'] .coupon__desc { font-size: 14.5px; line-height: 1.8; }
 @media (max-width: 380px) {
   .coupon__stamp { display: none; }
   .coupon__main { padding-top: 22px; }
+  .coupon__code { font-size: 15px; letter-spacing: 0.08em; }
+  .coupon__copy { padding: 8px 9px; }
+  .coupon__copy span { display: none; }
+  .coupon__copy { padding: 7px 10px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

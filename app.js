@@ -37,7 +37,7 @@
       'offer.note': 'One coupon per table, per visit. Not combinable with other offers.',
       'ticket.kicker': 'Welcome gift',
       'ticket.off': 'off your first visit',
-      'ticket.code': 'Code',
+      'ticket.code': 'Your code',
       'ticket.valid': 'Valid until 31 December 2026',
       'coffee.eyebrow': '01 — The coffee',
       'coffee.title': 'Pulled slow,<br>drunk slowly.',
@@ -126,7 +126,7 @@
       'offer.note': 'Um cupão por mesa e por visita. Não acumulável com outras promoções.',
       'ticket.kicker': 'Oferta de boas-vindas',
       'ticket.off': 'na sua primeira visita',
-      'ticket.code': 'Código',
+      'ticket.code': 'O seu código',
       'ticket.valid': 'Válido até 31 de dezembro de 2026',
       'coffee.eyebrow': '01 — O café',
       'coffee.title': 'Tirado devagar,<br>bebido ainda mais devagar.',
@@ -216,7 +216,7 @@
       'offer.note': '每桌每次限用一张，不可与其他优惠叠加。',
       'ticket.kicker': '到店礼',
       'ticket.off': '首次到店可用',
-      'ticket.code': '优惠码',
+      'ticket.code': '你的优惠码',
       'ticket.valid': '有效期至 2026 年 12 月 31 日',
       'coffee.eyebrow': '01 — 咖啡',
       'coffee.title': '慢慢萃取，<br>慢慢喝。',
@@ -320,6 +320,7 @@
     });
 
     if (claimed) syncClaimLabels();
+    if (copyBtn) copyBtn.setAttribute('aria-label', t('coupon.copy'));
 
     try { localStorage.setItem(LANG_KEY, next); } catch (e) { /* ignore */ }
   }
@@ -387,6 +388,45 @@
   const fab = document.getElementById('fab');
   const toastEl = document.getElementById('toast');
   const codeEl = document.getElementById('couponCode');
+
+  /* --- one coupon code per visitor ---------------------------------------
+     Generated once with the Web Crypto API and kept in localStorage, so the
+     code on screen never matches anyone else's, and never changes under the
+     visitor's screenshot. Clearing site data issues a fresh code. */
+
+  const CODE_KEY = 'hc-code';
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const CODE_SHAPE = /^HC-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+  function makeCode() {
+    const bytes = new Uint8Array(8);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < 8; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let out = 'HC-';
+    for (let i = 0; i < 8; i += 1) {
+      if (i === 4) out += '-';
+      out += CODE_ALPHABET[bytes[i] & 31];
+    }
+    return out;
+  }
+
+  let couponCode = '';
+  try {
+    const savedCode = (localStorage.getItem(CODE_KEY) || '').trim();
+    if (CODE_SHAPE.test(savedCode)) couponCode = savedCode;
+  } catch (e) { /* storage blocked — fall through and mint one */ }
+
+  if (!couponCode) {
+    couponCode = makeCode();
+    try { localStorage.setItem(CODE_KEY, couponCode); } catch (e) { /* ignore */ }
+  }
+
+  document.querySelectorAll('[data-coupon-code]').forEach(function (el) {
+    el.textContent = couponCode;
+  });
 
   const CLAIM_KEY = 'hc-claimed';
   let claimed = false;
@@ -500,7 +540,7 @@
   /* copy */
 
   function copyCode() {
-    const code = codeEl ? codeEl.textContent.trim() : 'COFFEE10';
+    const code = codeEl ? codeEl.textContent.trim() : couponCode;
     const done = function (ok) {
       if (copyBtn) {
         copyBtn.classList.add('is-done');
